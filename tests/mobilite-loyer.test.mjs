@@ -227,13 +227,13 @@ test('ML13. Écart meublé par unité urbaine : 10 % pour les 10 communes de l�
   for (const k of Object.keys(L.meuble.parCommuneNature)) assert.match(L.meuble.parCommuneNature[k], /SOURCE|LECTURE|HYPOTHÈSE/);
 });
 
-test('ML14. Versions harmonisées : artifact 2.6.0, moteur bail mobilité 1.1.0, configurations 1.1.0', () => {
+test('ML14. Versions harmonisées : artifact 2.7.0, moteur bail mobilité 1.1.0, configurations 1.1.0', () => {
   const engine = fs.readFileSync('engine/mobilite.js', 'utf8');
   const v = /MOBILITE_ENGINE_VERSION = '([^']+)'/.exec(engine)[1];
   assert.equal(v, '1.1.0');
   assert.equal(CFG.version, 'mobilite-' + v);
   assert.equal(L.version, 'mobilite-loyer-' + v);
-  assert.match(fs.readFileSync('scripts/build-artifact.mjs', 'utf8'), /version: '2\.6\.0'/);
+  assert.match(fs.readFileSync('scripts/build-artifact.mjs', 'utf8'), /version: '2\.7\.0'/);
 });
 
 test('ML15. Forfait de charges et frais en pourcentage : total encaissé inchangé, seul l’effet de l’assiette convenue joue', () => {

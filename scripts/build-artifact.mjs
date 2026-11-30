@@ -33,7 +33,7 @@ import { MOB_CSS, CHOOSER_HTML, MOB_HTML, MOB_JS } from './lib/mobilite-ui.mjs';
 export const ARTIFACT = {
   name: 'Estimateur Émeraude',
   title: 'Estimateur Émeraude',
-  version: '2.6.0',
+  version: '2.7.0',
   output: 'dist/estimateur-artifact.html'
 };
 
@@ -176,7 +176,7 @@ const type=bundle.config.types[$('type').value]||{};
 const fee=window.EmeraudeForfaitMenage.estimerForfaitMenage({isHouse:!!type.isHouse,area:$('area').value,bedrooms:$('bed').value,bathrooms:$('bath').value,guests:$('guest').value},SNAPSHOT.forfaitMenage);
 return fee===null?bundle.config.defaults.cleaningFee:fee;
 }
-function cleaningNotice(fee){return 'Forfait ménage indicatif : '+euro(fee)+" par séjour. Payé par le voyageur et facturé au propriétaire par Émeraude. Ce montant n'est pas un revenu : ses frais Airbnb et la commission associée sont déduits du revenu propriétaire.";}
+function cleaningNotice(fee){return 'Forfait ménage indicatif : '+euro(fee)+" par séjour. Les frais de ménage sont réglés par les voyageurs. Après déduction des frais de service Airbnb (15,5 %), le montant restant revient à Émeraude Conciergerie. Aucun frais de ménage ni frais Airbnb associé au ménage n'est facturé au propriétaire.";}
 function scenarioGap(r,id){const d=round100(r.scenarios[id].ownerIncome)-round100(r.scenarios.realiste.ownerIncome);return (d>0?'+':d<0?'−':'')+euro(Math.abs(d));}
 function monthYear(s){if(!s)return '—';const m=String(s).match(/^(\\d{4})-(\\d{2})/);if(!m)return esc(s);return new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric',timeZone:'Europe/Paris'}).format(new Date(Date.UTC(+m[1],+m[2]-1,15)));}
 /* Dates : stockées en UTC ; une date seule (AAAA-MM-JJ) est un jour calendaire, un horodatage est affiché en heure de Paris. */
@@ -253,9 +253,9 @@ const lines=['Bonjour','','Suite à notre échange, voici l’estimation réalis
 '• Disponibilité : '+(p.monthsMode==='select'?p.monthsSelected.map(m=>cfg.months.labels[m].toLowerCase()).join(', '):p.monthsCount+' mois/an'),'',
 'VOTRE POTENTIEL LOCATIF (scénario central, sur '+availText(s.monthsCount)+')','• CA des nuits : environ '+euro(S.central),'• Revenu propriétaire après commission : environ '+euro(S.owner.central),'• Prix moyen estimé par nuit : environ '+euro(s.adr),'• Taux d’occupation estimé : environ '+pct(s.occupancy),'• CA moyen par mois disponible : environ '+e100(s.nightsRevenueMonthlyAverage),'',
 'COMPARAISON DES SCÉNARIOS (sur '+availText(s.monthsCount)+')',...['prudent','realiste','performant'].map(id=>{const x=r.scenarios[id];return '• '+scName(id)+' : revenu propriétaire environ '+e100(x.ownerIncome)+(id==='realiste'?' (référence)':' ('+scenarioGap(r,id)+' par rapport au scénario central)')+' — CA des nuits environ '+e100(x.nightsRevenue)+' · '+pct(x.occupancy)+' · '+euro(x.adr)+'/nuit';}),'',
-'DÉTAIL FINANCIER (scénario central, sur '+availText(s.monthsCount)+')','• Frais Airbnb sur les nuits (15,5 %) : environ '+e10(s.airbnb.onNights),'• Revenu des nuits net d’Airbnb : environ '+e100(s.nightsNetOfHostFee),'• Base de commission (nuits + ménage nets des frais Airbnb) : environ '+e100(s.commission.base),'• Commission Émeraude (taux indicatif '+pct(s.commission.rate,1)+', négocié pour chaque propriétaire) : environ '+e10(s.commission.amount),
+'DÉTAIL FINANCIER (scénario central, sur '+availText(s.monthsCount)+')','• Frais Airbnb sur les nuits (15,5 %) : environ '+e10(s.airbnb.onNights),'• Revenu des nuits net d’Airbnb : environ '+e100(s.nightsNetOfHostFee),'• Base de commission (nuitées nettes des frais Airbnb, ménage exclu) : environ '+e100(s.commission.base),'• Commission Émeraude (taux indicatif '+pct(s.commission.rate,1)+', négocié pour chaque propriétaire) : environ '+e10(s.commission.amount),
 '• '+cleaningNotice(s.cleaning.feePerStay),
-'• Frais de ménage : '+euro(s.cleaning.feePerStay)+' par séjour, collectés séparément (environ '+e10(s.cleaning.collected)+' sur la période), inclus nets dans la base de commission ; les frais Airbnb sur le ménage (environ '+e10(s.cleaning.hostFee)+') restent à la charge du propriétaire et le ménage brut revient à Émeraude','',
+'• Ménages payés par les voyageurs : '+euro(s.cleaning.feePerStay)+' par séjour (environ '+e10(s.cleaning.collected)+' sur la période) ; frais Airbnb sur le ménage (15,5 %) : environ '+e10(s.cleaning.hostFee)+' ; revenu net ménage revenant à Émeraude Conciergerie : environ '+e10(s.emeraude.cleaningNet)+'. Ce revenu distinct d’Émeraude n’est pas facturé au propriétaire et n’entre pas dans la base de commission','',
 'MÉTHODOLOGIE','• Marché de référence : '+d.zone+' — prix moyen '+euro(d.market.adr)+' / nuit, occupation '+pct(d.market.occupancy),'• Période de référence : '+d.periodText+' (publiées en '+d.publishedText+')','• Source : '+d.source.attribution,
 ...r.explanation.adjustments.items.filter(a=>Math.abs(a.adrEffectPct)>1e-9||Math.abs(a.occEffectPts)>1e-9).map(a=>'• Ajustement Émeraude — '+a.label+' : '+[Math.abs(a.adrEffectPct)>1e-9?'prix '+signedPct(a.adrEffectPct):'',Math.abs(a.occEffectPts)>1e-9?'occupation '+signedPts(a.occEffectPts):''].filter(Boolean).join(', ')),
 '• Saisonnalité : '+r.explanation.adjustments.seasonality.label.toLowerCase()+' (mois par mois)','',
@@ -267,7 +267,7 @@ return{subject:subject,body:lines.join('\\n')};
 const PRESENT_BOXES = `function presentBoxes(r){
 const s=r.scenarios.realiste,S=summaryOf(r);
 const b=[['CA des nuits sur '+availText(s.monthsCount)+' (scénario central)','≈ '+euro(S.central)],['Revenu propriétaire sur '+availText(s.monthsCount)+'*','≈ '+euro(S.owner.central)],['Prix moyen estimé / nuit','≈ '+euro(s.adr)],['Occupation estimée','≈ '+pct(s.occupancy)],['CA moyen / mois disponible',e100(s.nightsRevenueMonthlyAverage)],['Frais Airbnb sur les nuits (15,5 %)',e10(s.airbnb.onNights)],['Revenu des nuits net d’Airbnb',e100(s.nightsNetOfHostFee)]];
-b.push(['Ménages collectés',e10(s.cleaning.collected)],['Ménages nets d’Airbnb',e10(s.cleaningNetOfHostFee)],['Frais Airbnb sur le ménage (charge propriétaire)',e10(s.cleaning.hostFee)],['Ménage brut revenant à Émeraude',e10(s.emeraude.cleaningNet)],['Base de commission (nuits + ménage nets)',e100(s.commission.base)],['Commission Émeraude (taux indicatif '+pct(s.commission.rate,1)+')',e10(s.commission.amount)]);
+b.push(['Ménages payés par les voyageurs',e10(s.cleaning.collected)],['Frais Airbnb sur le ménage (15,5 %)',e10(s.cleaning.hostFee)],['Revenu net ménage revenant à Émeraude Conciergerie',e10(s.emeraude.cleaningNet)],['Base de commission (nuitées nettes, ménage exclu)',e100(s.commission.base)],['Commission Émeraude (taux indicatif '+pct(s.commission.rate,1)+')',e10(s.commission.amount)]);
 return b;
 }
 
@@ -402,7 +402,7 @@ export function buildArtifact({ write = true, now = new Date() } = {}) {
   // Les montants portent sur les mois disponibles saisis : aucun libellé « / an ».
   t = replaceOnce(t, '<span>CA des nuits / an</span>', '<span id="annualLabel">CA des nuits sur la période</span>', 'libellé CA');
   t = replaceOnce(t, "'Frais Airbnb sur les nuits')+' / an';", "'Frais Airbnb sur les nuits');", 'libellé frais Airbnb');
-  for (const label of ['Commission Émeraude', 'Ménages collectés', 'Ménages nets d’Airbnb', 'Frais Airbnb sur le ménage (charge propriétaire)', 'Ménage brut revenant à Émeraude']) t = replaceOnce(t, `<span>${label} / an</span>`, `<span>${label}</span>`, `libellé ${label}`);
+  for (const label of ['Commission Émeraude', 'Ménages payés par les voyageurs', 'Frais Airbnb sur le ménage (15,5 %)', 'Revenu net ménage revenant à Émeraude Conciergerie']) t = replaceOnce(t, `<span>${label} / an</span>`, `<span>${label}</span>`, `libellé ${label}`);
   t = replaceOnce(t, '<h3>Scénarios</h3>', '<div class="cleaning-notice" id="pCleaningNotice"></div>\n<h3 id="pScTitle">Scénarios</h3>', 'titre scénarios');
   // Forfait ménage automatique : le champ existant reste modifiable ; vide, il utilise la grille.
   t = replaceOnce(t, '<div class="field-error" id="err-cleaningFee" hidden></div>', '<div class="field-hint" id="cleaningHint"></div><div class="field-error" id="err-cleaningFee" hidden></div>', 'aide forfait ménage');

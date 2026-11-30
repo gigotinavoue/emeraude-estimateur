@@ -70,7 +70,7 @@ for (const r of rows) {
 }
 md += `\n## Fourchettes\n\n| Logement | Ancien : prudent – optimisé | Nouveau : prudent – performant |\n|---|---|---|\n`;
 for (const r of rows) md += `| ${r.label} | ${eur(r.legacy.low)} – ${eur(r.legacy.high)} | ${eur(r.nouveau.prudent)} – ${eur(r.nouveau.performant)} |\n`;
-md += `\n## Ménage (séparé du CA des nuits)\n\n| Logement | Ménage collecté ancien → nouveau | Ménage brut pour Émeraude (frais Airbnb à la charge du propriétaire) | Revenu Émeraude total (nouveau) |\n|---|---|---|---|\n`;
+md += `\n## Ménage (séparé du CA des nuits)\n\n| Logement | Ménage collecté ancien → nouveau | Ménage net pour Émeraude (frais Airbnb sur le ménage déduits) | Revenu Émeraude total (nouveau) |\n|---|---|---|---|\n`;
 for (const r of rows) md += `| ${r.label} | ${eur(r.legacy.cleaning)} → ${eur(r.nouveau.cleaning)} | ${eur(r.nouveau.cleaningNetEmeraude)} | ${eur(r.nouveau.emeraudeTotal)} |\n`;
 md += `\n## Écarts les plus importants et leurs raisons\n\n`;
 for (const r of sorted.slice(0, 8)) {

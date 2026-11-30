@@ -47,15 +47,19 @@ test('FM6. Le forfait n\'agit sur les flux que comme frais de ménage : conserva
   const b = computeFinancials(nuits, { cleaningFee: 45, commissionPct: 20 }, 3, CFG);
   assert.equal(a.nightsRevenue, b.nightsRevenue);
   const c = b.cleaning.collected;
-  assert.ok(Math.abs(10000 + c - (b.airbnb.onNights + b.airbnb.onCleaning + b.commission.amount + c + b.ownerIncome)) < 1e-6);
-  assert.ok(Math.abs((b.ownerIncome - a.ownerIncome) + 50 * 5 * (0.155 + 0.2 * 0.845)) < 1e-6);
+  assert.ok(Math.abs(10000 + c - (b.airbnb.onNights + b.airbnb.onCleaning + b.commission.amount + b.emeraude.cleaningNet + b.ownerIncome)) < 1e-6);
+  assert.equal(b.ownerIncome, a.ownerIncome, 'le forfait ménage ne modifie pas le revenu propriétaire');
+  assert.equal(b.commission.amount, a.commission.amount, 'le forfait ménage ne modifie pas la commission');
+  assert.ok(Math.abs((b.emeraude.cleaningNet - a.emeraude.cleaningNet) - 50 * 5 * 0.845) < 1e-6);
 });
 
 test('FM7. Artifact : grille embarquée, phrase validée, tuile en double absente', () => {
   const h = fs.readFileSync('dist/estimateur-artifact.html', 'utf8');
   const snap = JSON.parse(/const SNAPSHOT=(\{.*\});\r?\nconst REMOTE/.exec(h)[1]);
   assert.deepEqual(snap.forfaitMenage, G);
-  assert.ok(h.includes("Ce montant n'est pas un revenu : ses frais Airbnb et la commission associée sont déduits du revenu propriétaire."));
+  assert.ok(h.includes("Les frais de ménage sont réglés par les voyageurs. Après déduction des frais de service Airbnb (15,5 %), le montant restant revient à Émeraude Conciergerie. Aucun frais de ménage ni frais Airbnb associé au ménage n'est facturé au propriétaire."));
+  assert.ok(!h.includes("Ce montant n'est pas un revenu"));
   assert.ok(!h.includes('Frais Airbnb sur le ménage (propriétaire)'));
-  assert.ok(h.includes('<span>Frais Airbnb sur le ménage (charge propriétaire)</span>'), 'première tuile conservée');
+  assert.ok(h.includes('<span>Frais Airbnb sur le ménage (15,5 %)</span>'), 'tuile conservée');
+  assert.ok(h.includes('<span>Revenu net ménage revenant à Émeraude Conciergerie</span>'));
 });

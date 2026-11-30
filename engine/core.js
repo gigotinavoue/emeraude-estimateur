@@ -97,7 +97,9 @@ export function computeNights(p, adr, occupancy, profile, config) {
 }
 
 // ---------- Répartition financière ----------
-// Le CA des nuits et le ménage restent deux objets distincts ; seules les assiettes des frais Airbnb et de la commission les combinent, explicitement.
+// Le CA des nuits et le ménage restent deux flux distincts, jamais combinés dans un calcul.
+// Ménage : payé par le voyageur ; les frais Airbnb sur le ménage sont déduits du montant revenant à Émeraude.
+// Le propriétaire ne supporte ni le ménage ni ses frais Airbnb ; le ménage n'entre pas dans la base de commission.
 export function computeFinancials(nights, p, avgStay, config) {
   const rate = config.fees.airbnbHostFeeRate;
   const nightsRevenue = nights.nightsRevenue;
@@ -110,19 +112,18 @@ export function computeFinancials(nights, p, avgStay, config) {
   const nightsNetOfHostFee = nightsRevenue - hostFeeNights;
   const cleaningNetOfHostFee = cleaningCollected - hostFeeCleaning;
   const netPayout = nightsNetOfHostFee + cleaningNetOfHostFee;
-  const commissionBase = netPayout; // revenus nets des nuits et du ménage, frais Airbnb déduits des deux postes
+  const commissionBase = nightsNetOfHostFee; // revenus nets des nuitées uniquement, ménage exclu
   const commissionRate = p.commissionPct / 100;
   const commission = commissionBase * commissionRate;
 
-  // Les frais Airbnb sur le ménage restent à la charge du propriétaire ; le ménage brut revient à Émeraude.
-  const ownerIncome = nightsNetOfHostFee - hostFeeCleaning - commission;
-  const cleaningForEmeraude = cleaningCollected;
+  const ownerIncome = nightsNetOfHostFee - commission;
+  const cleaningForEmeraude = cleaningNetOfHostFee; // frais Airbnb sur le ménage déduits une seule fois, ici
 
   const months = nights.monthsCount;
   return {
     nightsRevenue,
     nightsRevenueMonthlyAverage: nightsRevenue / months,
-    cleaning: { avgStay, stays, feePerStay: p.cleaningFee, collected: cleaningCollected, hostFee: hostFeeCleaning, netForEmeraude: cleaningForEmeraude, bearer: 'owner' },
+    cleaning: { avgStay, stays, feePerStay: p.cleaningFee, collected: cleaningCollected, hostFee: hostFeeCleaning, netForEmeraude: cleaningForEmeraude, bearer: 'emeraude' },
     airbnb: { rate, onNights: hostFeeNights, onCleaning: hostFeeCleaning },
     nightsNetOfHostFee,
     cleaningNetOfHostFee,

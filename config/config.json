@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2026-10-v2-calibration",
+  "version": "2026-11-menage-net-emeraude",
   "notes": "Tous les coefficients ci-dessous sont des HYPOTHÈSES DE MODÉLISATION ÉMERAUDE, sauf mention contraire. Ils ne proviennent d'aucune source de marché.",
 
   "calibrationLog": [
@@ -139,12 +139,12 @@
     "airbnbHostFeeRate": 0.155,
     "airbnbHostFeeLabel": "Frais de service Airbnb (15,5 %)",
     "airbnbFeeBase": "nights_plus_cleaning",
-    "cleaningFeeShareBearer": "owner"
+    "cleaningFeeShareBearer": "emeraude_net_of_host_fee"
   },
 
   "commission": {
-    "base": "payout_net_of_host_fee",
-    "baseLabel": "Revenus nets des nuits et du ménage (frais Airbnb déduits)"
+    "base": "nights_net_of_host_fee_excl_cleaning",
+    "baseLabel": "Revenus nets des nuitées (frais Airbnb déduits, ménage exclu)"
   },
 
   "scenarios": {

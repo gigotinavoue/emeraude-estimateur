@@ -1,6 +1,8 @@
 // Parité du parcours courte durée (lecture seule) : calcule une grille d'entrées avec le moteur courte durée et
 // compare chaque résultat complet à l'empreinte figée dans tests/fixtures/courte-duree-parite.json.
-// Fixture capturée le 2026-11-27 sur main (5d71ac4, moteur 1.3.1) avant tout ajout du parcours bail mobilité.
+// Fixture capturée le 2026-11-27 sur main (5d71ac4, moteur 1.3.1) avant tout ajout du parcours bail mobilité,
+// recapturée le 2026-11-30 pour le moteur 1.4.0 (ménage net pour Émeraude, hors base de commission) : seuls les champs
+// commission, revenu propriétaire, ménage Émeraude et versions ont changé (comparaison champ par champ des 288 cas).
 // Les données de marché sont FIGÉES (copie de dist/market.json de 5d71ac4) : la parité contrôle le moteur et la
 // configuration, pas les données. Sans cela, chaque actualisation automatique de dist/market.json ferait échouer
 // ce contrôle dans la zone de préparation de scripts/refresh.mjs et bloquerait l'activation des nouvelles données.
@@ -41,7 +43,7 @@ export function grille() {
 if ((process.argv[1] || '').endsWith('parite-courte-duree.mjs')) {
   const g = grille();
   if (process.argv.includes('--write')) {
-    writeJson(FIXTURE, { capturedAt: '2026-11-27', engineVersion: ENGINE_VERSION, base: 'main 5d71ac4', today: TODAY.toISOString(), cases: g });
+    writeJson(FIXTURE, { capturedAt: '2026-11-30', engineVersion: ENGINE_VERSION, base: 'menage-net-emeraude-v2.7.0 (depuis main 0d8f887)', today: TODAY.toISOString(), cases: g });
     console.log(`${FIXTURE} : ${Object.keys(g).length} cas`);
   } else {
     const ref = readJson(FIXTURE).cases;

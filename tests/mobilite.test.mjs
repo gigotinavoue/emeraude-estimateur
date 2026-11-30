@@ -222,11 +222,11 @@ test('MB15. Repère de loyer : location nue, intervalle arrondi, jamais utilisé
   close(sansRep.scenarios.central.revenuNet, central({}).revenuNet);
 });
 
-test('MB16. Artifact 2.6.0 : choix initial, deux parcours séparés, moteur courte durée embarqué à l’identique', () => {
+test('MB16. Artifact 2.7.0 : choix initial, deux parcours séparés, moteur courte durée embarqué à l’identique', () => {
   const r = buildArtifact({ write: false });
   assert.equal(r.changed, false, 'artifact désynchronisé : npm run build:artifact');
-  assert.equal(r.version, '2.6.0');
-  assert.equal(r.engineVersion, '1.3.1');
+  assert.equal(r.version, '2.7.0');
+  assert.equal(r.engineVersion, '1.4.0');
   assert.equal(r.mobiliteEngineVersion, MOBILITE_ENGINE_VERSION);
   assert.ok(r.references.every((x) => x.ok));
   const h = fs.readFileSync('dist/estimateur-artifact.html', 'utf8');
@@ -251,7 +251,7 @@ test('MB16. Artifact 2.6.0 : choix initial, deux parcours séparés, moteur cour
   assert.ok(!eng.includes('estimerMobilite'));
 });
 
-test('MB17. Parcours courte durée strictement identique à la version initiale (288 cas, résultats complets)', () => {
+test('MB17. Parcours courte durée figé sur la référence du moteur 1.4.0 (288 cas, résultats complets)', () => {
   const ref = J('tests/fixtures/courte-duree-parite.json').cases;
   const got = grille();
   assert.equal(Object.keys(got).length, 288);

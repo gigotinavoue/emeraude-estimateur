@@ -138,10 +138,10 @@
       "properties": {
         "airbnbHostFeeRate": { "type": "number", "minimum": 0, "maximum": 0.3 },
         "airbnbFeeBase": { "enum": ["nights_plus_cleaning", "nights_only"] },
-        "cleaningFeeShareBearer": { "const": "owner" }
+        "cleaningFeeShareBearer": { "const": "emeraude_net_of_host_fee" }
       }
     },
-    "commission": { "type": "object", "required": ["base"], "properties": { "base": { "enum": ["payout_net_of_host_fee"] } } },
+    "commission": { "type": "object", "required": ["base"], "properties": { "base": { "enum": ["nights_net_of_host_fee_excl_cleaning"] } } },
     "scenarios": {
       "type": "object",
       "required": ["occupancyDeltaPts", "prudent", "realiste", "performant"],

@@ -105,8 +105,9 @@ export function feeChain() {
   return {
     nightsRevenue: s.nightsRevenue, airbnbOnNights: s.airbnb.onNights, netBeforeCommission: s.nightsNetOfHostFee, commission: s.commission.amount, owner: s.ownerIncome,
     cleaningCollected: s.cleaning.collected, airbnbOnCleaning: s.airbnb.onCleaning, cleaningNetEmeraude: s.emeraude.cleaningNet, emeraudeTotal: s.emeraude.total,
-    chainExact: Math.abs(s.nightsRevenue - s.airbnb.onNights - s.nightsNetOfHostFee) < 1e-9 && Math.abs(s.nightsNetOfHostFee - s.airbnb.onCleaning - s.commission.amount - s.ownerIncome) < 1e-9,
-    baseIncludesNetCleaning: [s, s0, s200].every((x) => Math.abs(x.commission.base - (x.nightsNetOfHostFee + x.cleaning.collected - x.airbnb.onCleaning)) < 1e-9),
+    chainExact: Math.abs(s.nightsRevenue - s.airbnb.onNights - s.nightsNetOfHostFee) < 1e-9 && Math.abs(s.nightsNetOfHostFee - s.commission.amount - s.ownerIncome) < 1e-9 && Math.abs(s.cleaning.collected - s.airbnb.onCleaning - s.emeraude.cleaningNet) < 1e-9,
+    baseExcludesCleaning: [s, s0, s200].every((x) => Math.abs(x.commission.base - x.nightsNetOfHostFee) < 1e-9),
+    ownerIndependentOfCleaning: [s0, s200].every((x) => Math.abs(x.ownerIncome - s.ownerIncome) < 1e-9),
     nightsIndependentOfCleaning: [s0, s200].every((x) => x.nightsRevenue === s.nightsRevenue && x.airbnb.onNights === s.airbnb.onNights)
   };
 }

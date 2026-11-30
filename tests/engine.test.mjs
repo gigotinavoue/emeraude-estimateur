@@ -128,7 +128,7 @@ test('12. Équipements essentiels uniquement : aucun effet', () => {
   close(s.occupancyAnnual, REF.occ);
 });
 
-test('13. Ménage : de 0 à 500 € par séjour, le prix, l\'occupation et le CA des nuits ne changent jamais ; la base de commission suit le ménage net', () => {
+test('13. Ménage : de 0 à 500 € par séjour, le prix, l\'occupation et le CA des nuits ne changent jamais ; ni la base de commission ni le revenu propriétaire ne suivent le ménage', () => {
   const a = R(baseRaw({ cleaningFee: '0' })).scenarios;
   const b = R(baseRaw({ cleaningFee: '500' })).scenarios;
   for (const id of ['prudent', 'realiste', 'performant']) {
@@ -136,7 +136,10 @@ test('13. Ménage : de 0 à 500 € par séjour, le prix, l\'occupation et le CA
     close(a[id].occupancy, b[id].occupancy);
     close(a[id].nightsRevenue, b[id].nightsRevenue);
     close(a[id].airbnb.onNights, b[id].airbnb.onNights);
-    close(b[id].commission.base - a[id].commission.base, b[id].cleaning.collected * (1 - 0.155), 1e-6);
+    close(b[id].commission.base, a[id].commission.base, 1e-6);
+    close(b[id].commission.amount, a[id].commission.amount, 1e-6);
+    close(b[id].ownerIncome, a[id].ownerIncome, 1e-6);
+    close(b[id].emeraude.cleaningNet - a[id].emeraude.cleaningNet, b[id].cleaning.collected * (1 - 0.155), 1e-6);
     assert.equal(a[id].cleaning.collected, 0);
     assert.ok(b[id].cleaning.collected > 0);
   }
@@ -156,14 +159,16 @@ test('14b. Ménage : changer la durée de séjour ne modifie que le ménage', ()
   assert.ok(a.cleaning.collected > b.cleaning.collected);
 });
 
-test('15. Commission : linéaire, assise sur nuits + ménage nets d’Airbnb, répartition exacte du CA des nuits', () => {
+test('15. Commission : linéaire, assise sur les seules nuitées nettes d’Airbnb, répartition exacte du CA des nuits et du ménage', () => {
   for (const pct of ['0', '20', '50']) {
     const s = R(baseRaw({ commissionPct: pct })).scenarios.realiste;
-    close(s.commission.base, (s.nightsRevenue + s.cleaning.collected) * (1 - 0.155), 1e-6);
-    close(s.commission.base, s.netPayout);
+    close(s.commission.base, s.nightsRevenue * (1 - 0.155), 1e-6);
+    close(s.commission.base, s.nightsNetOfHostFee);
+    close(s.netPayout, s.commission.base + s.emeraude.cleaningNet, 1e-6);
     close(s.commission.amount, s.commission.base * Number(pct) / 100);
-    close(s.ownerIncome + s.commission.amount + s.airbnb.onNights + s.airbnb.onCleaning, s.nightsRevenue, 1e-6);
-    close(s.emeraude.cleaningNet, s.cleaning.collected, 1e-6);
+    close(s.ownerIncome + s.commission.amount + s.airbnb.onNights, s.nightsRevenue, 1e-6);
+    close(s.emeraude.cleaningNet + s.airbnb.onCleaning, s.cleaning.collected, 1e-6);
+    close(s.emeraude.cleaningNet, s.cleaning.collected * (1 - 0.155), 1e-6);
     close(s.airbnb.onCleaning, s.cleaning.collected * 0.155, 1e-6);
   }
 });
@@ -296,7 +301,7 @@ test('15 bis. Exemple chiffré de la règle : taux variable, jamais figé', () =
   for (const pct of ['15', '17.5', '20', '25']) {
     const s = R(baseRaw({ commissionPct: pct })).scenarios.realiste;
     close(s.commission.rate, Number(pct) / 100);
-    close(s.commission.amount, (s.nightsRevenue * 0.845 + s.cleaning.collected * 0.845) * Number(pct) / 100, 1e-6);
+    close(s.commission.amount, s.nightsRevenue * 0.845 * Number(pct) / 100, 1e-6);
     close(s.commission.base, s0.commission.base, 1e-6);
   }
 });
